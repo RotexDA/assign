@@ -1,0 +1,354 @@
+---
+title: "FABIAN COUNTRY ANALYSIS USING DPLYR"
+author: "FABIAN.O"
+date: "5/7/2025"
+output: html_document
+---
+
+```{r}
+
+# load all the necessary packages
+
+library(dplyr)
+library(ggplot2)
+```
+
+```{r}
+# import the dataset 
+
+countries <- read.csv(file.choose())
+```
+
+```{r}
+# check the structure of the dataset
+str(countries)
+View(countries)
+```
+
+
+```{r}
+# rename a column 
+countries<-countries %>% rename(Country=name)
+str(countries)
+
+```
+
+```{r}
+#Q1 Show the total number of countries in the world
+countries %>% 
+  summarise(total_Countries = n_distinct(Country))
+
+```
+
+```{r}
+# Q2 show the first 5 records in the dataset
+head(countries,5)
+```
+
+```{r}
+# Q3. show the total number of countries in western africa
+countries %>% 
+  filter(Region== "Western Africa") %>% 
+## TO LIST THE WESTERN AFRICA COUNTRIES,UNCOMMENT THE "GROUP_BY" SNIPPET BELOW.
+  #group_by(Country) %>% 
+  summarise(Total_WesternAfrica=sum(n_distinct(Country)))
+
+
+```
+
+
+```{r}
+# Q4 show the top 5 most recent African countries to get independence
+countries %>% 
+  filter(Continent=="Africa" & IndepYear!="NULL") %>% 
+  group_by(Country) %>% 
+  summarise(Recently_Gained_independence_Year = IndepYear) %>% 
+  slice_max(Recently_Gained_independence_Year,n=5)
+
+
+```
+
+```{r}
+
+# Q5. Show the number of African countries that got
+# their independence before 1960
+
+  countries %>% 
+  filter(Continent == "Africa" & IndepYear != "NULL" & IndepYear < 1960) %>% 
+# TO LIST THE AFRICA COUNTRIES WITH INDEPENDENCE BEFORE 1960, UNCOMMENT THE "GROUB_BY" SNIPPET BELOW.
+  #group_by(CountryName) %>% 
+  summarize(Independent_Before_1960 = n_distinct(Country))
+
+```
+
+
+```{r}
+# Q6. What is the  average population of the world
+
+countries %>% 
+  summarise(Average_population = mean(Population))
+
+```
+
+```{r}
+# Q7. Top 5 countries with the highest population
+
+countries %>% 
+  group_by(Country) %>% 
+  summarise(Highest_pop = Population) %>% 
+## IGNORING THE ARRANGE SNIPPET BELOW, USING SLICE_MAX INSTEAD.
+  #arrange(desc(Highest_pop)) %>% 
+  slice_max(Highest_pop,n=5)
+
+
+```
+
+```{r}
+
+# Q8.  Bottom 5 countries by life expectancy
+
+countries %>% 
+  group_by(Country) %>% 
+  summarise(life_expected =LifeExpectancy) %>% 
+## IGNORING THE ARRANGE SNIPPET BELOW, USING SLICE_MIN INSTEAD.
+  #arrange(life_expected) %>% 
+  slice_min(life_expected,n=5)
+
+```
+
+
+```{r}
+# Q9. show the African countries with indep_year of NULL value
+countries %>% 
+  filter(IndepYear=="NULL") %>% 
+  group_by(Country)
+
+```
+
+
+```{r}
+# Q10. Show the number of regions in each continent
+countries %>% 
+  group_by(Continent) %>% 
+  summarise(Regional_number = n_distinct(Region)) %>% 
+  arrange(desc(Regional_number))
+
+```
+
+
+```{r}
+# Q11. Show the average life expectancy for each continent 
+countries %>% 
+  filter(LifeExpectancy!="NULL" ) %>% 
+  group_by(Continent) %>% 
+  summarise(Average_life_expectancy = mean(LifeExpectancy))
+
+
+
+```
+
+```{r}
+# Q12 List all countries in south America
+countries %>% 
+  filter(Region=="South America") %>% 
+  group_by(Country)
+
+
+
+```
+
+
+```{r}
+
+# Q13. show how many countries are in each continent
+
+countries %>% 
+  group_by(Continent) %>% 
+  summarise(Numbers_Of_Countries = n_distinct(Country)) %>% 
+  arrange(desc(Numbers_Of_Countries))
+
+```
+
+```{r}
+# Q14. Show the top 5 countries in Africa in terms of 
+# highest life_expectancy
+countries %>% 
+  filter(Continent=="Africa" & LifeExpectancy!="NULL") %>% 
+  group_by(Country) %>% 
+  summarise(highest_lifeExpectancy = LifeExpectancy) %>% 
+## IGNORING THE ARRANGE SNIPPET BELOW, USING SLICE_MAX INSTEAD.
+  #arrange(desc(highest_lifeExpectancy)) %>% 
+  slice_max(highest_lifeExpectancy,n=5)
+
+```
+
+```{r}
+# Q15. Show countries in western africa with life expectancy less than 50
+
+countries %>% 
+  filter(Region== "Western Africa" & LifeExpectancy <50) %>% 
+  group_by(Country)
+```
+
+```{r}
+# Q16. Show the number of countries in each region for each continent in the world
+countries %>% 
+  group_by(Region) %>% 
+  summarise(Number_of_countries = n_distinct(Country)) %>% 
+  arrange(desc(Number_of_countries))
+
+
+```
+
+```{r}
+# Q16B. Show the top 5 countries in the world with the highest life expectancy
+countries %>% 
+  filter(LifeExpectancy!="NULL") %>% 
+  group_by(Country) %>% 
+  summarise(Higest_life_expectancy = LifeExpectancy) %>% 
+  slice_max(Higest_life_expectancy,n=5)
+
+
+```
+
+```{r}
+# Q17. Show the bottom 5 countries in the world with the lowest life expectancy 
+countries %>% 
+  filter(LifeExpectancy!="NULL") %>% 
+  group_by(Country) %>% 
+  summarise(lowest_life_expectancy = LifeExpectancy) %>% 
+  slice_min(lowest_life_expectancy,n=5) 
+
+```
+
+```{r}
+# Q18. Show the top 5 countries in Africa with the highest population
+countries %>% 
+  filter(Continent=="Africa") %>% 
+  group_by(Country) %>% 
+  summarise(Highly_Populated_Countries = Population) %>% 
+  slice_max(Highly_Populated_Countries,n=5) 
+
+
+```
+
+
+```{r}
+# Q19. Show the number of countries in Africa that gained independence between 1967 and 1970
+
+countries %>% 
+  filter(Continent=="Africa" & IndepYear >= 1967 & IndepYear <= 1970) %>% 
+  group_by(Country) %>% 
+  select(Country,IndepYear)
+  
+```
+
+
+```{r}
+# Q20. show the number of countries in each region of Africa
+countries %>% 
+  filter(Continent=="Africa") %>% 
+  group_by(Region) %>% 
+  summarise(Africa_Countries = n_distinct(Country)) %>% 
+  arrange(desc(Africa_Countries))
+
+```
+
+
+```{r}
+# ===================================================
+
+# Data Visualization with ggplot2
+
+library(ggplot2)
+
+```
+
+
+```{r}
+# Q21. Show the number of countries in each Continent using 
+# column chart
+countries %>% 
+  group_by(Continent) %>% 
+  summarise(number_of_countries = n_distinct(Country)) %>% 
+  ggplot(aes(x= Continent,y=number_of_countries,fill = Continent))+
+  geom_col()+
+  labs(title = "NO OF COUNTRIES BY CONTINENT",
+       x = "CONTINENT",
+       y = "COUNTRY")+
+  geom_text(aes(label = number_of_countries,vjust = -0.2))
+
+ 
+
+```
+
+```{r}
+# Q21b. Show the number of countries in each Continent using 
+# column chart 
+
+
+```
+
+
+```{r}
+# Q22. Show the number of countries in each region of Africa using the
+# column chart
+countries %>% 
+  filter(Continent=="Africa") %>% 
+  group_by(Region) %>% 
+  summarise(numbers_country_by_region = n_distinct(Country)) %>% 
+  ggplot(aes(x=Region,y=numbers_country_by_region,fill = Region))+
+  geom_col()+
+  labs(title="NUMBERS OF COUNTRIES BY REGION",
+           x="REGION",
+           y="NUMBERS OF COUNTRIES")+
+  geom_text(aes(label = numbers_country_by_region,vjust = -0.2))
+
+
+
+```
+
+
+```{r}
+
+# Q23 Using geom_boxplot(), show the 6 point summary statistics on 
+# LifeExpectancy for each Continent
+countries %>% 
+  group_by(Continent) %>%
+ # summarise(summary_statistics = LifeExpectancy) %>% 
+  ggplot(aes(x=Continent,y=LifeExpectancy,fill = Continent))+
+  geom_boxplot()+
+  labs(title = " SIX POINT SUMMARY STATISTICS",
+       x = "LIFE EXPECTANCY",
+       y = "CONTINENTS")+
+  geom_text(aes(label = " ",vjust = 2))
+```
+
+
+```{r}
+# Q24 using geom_point(), show the relationship between LifeExpectancy of countries in Africa and their gnp
+countries %>% 
+  filter(Continent=="Africa") %>% 
+  ggplot(aes(x=LifeExpectancy,y = GNP))+
+  geom_point()+
+  labs(title = "CONNECTION BEWTEEN LIFE EXPECTANCY AND GNP",
+       x = "LIFE EXPECTANCY",
+       y = "POPULATION")
+
+
+
+```
+
+
+```{r}
+# Q25 Using the geom_point(), show the relationship between the LifeExpectancy and the population of African countries
+countries %>% 
+  filter(Continent=="Africa") %>% 
+  ggplot(aes(x=LifeExpectancy,y=Population))+
+  geom_point(color = "black")+
+  labs(title = "CONNECTION BETWEEN LIFE EXPECTANCY AND POPULATION",
+       x = "LIFE EXPECTANCY",
+       y = " POPULATION")
+
+
+```
